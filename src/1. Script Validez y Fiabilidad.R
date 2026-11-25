@@ -3,7 +3,7 @@ options(warn = -1)
 rm(list = ls())
 
 library(pacman)
-p_load(tidyverse, haven, psych)
+p_load(tidyverse, haven, psych, lavaan, semTools)
 
 url <- "https://github.com/jgbabativam/DisEncuestas/raw/main/data/GHQ28.sav"
 
@@ -96,8 +96,67 @@ cargas_tab |>
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
 
 
+######## FACTORIAL CONFIRMATORIO
+
+items <- ghq |> select(a1:d7)
+
+modelo4 <- '
+  somatico   =~ a1 + a2 + a3 + a4 + a5 + a6 + a7
+  ansiedad   =~ b1 + b2 + b3 + b4 + b5 + b6 + b7
+  disfuncion =~ c1 + c2 + c3 + c4 + c5 + c6 + c7
+  depresion  =~ d1 + d2 + d3 + d4 + d5 + d6 + d7'
 
 
+afc4 <- cfa(modelo4, data = items, ordered = names(items), estimator = "WLSMV")
+modelo1 <- paste("general =~", paste(names(items), collapse = " + "))
+afc1 <- cfa(modelo1, data = items, ordered = names(items), estimator = "WLSMV")
+indices <- c("chisq.scaled", "df.scaled", "cfi.scaled", "tli.scaled",
+             "rmsea.scaled", "srmr")
+rbind(un_factor = fitMeasures(afc1, indices),
+      cuatro_factores = fitMeasures(afc4, indices)) |> round(3)
+
+dif <- suppressMessages(suppressWarnings(lavTestLRT(afc1, afc4)))
+dif[2, c("Chisq diff", "Df diff", "Pr(>Chisq)")]    # chi-cuadrado escalada
+
+cargas4 <- standardizedSolution(afc4) |>
+  filter(op == "=~") |>
+  select(factor = lhs, item = rhs,
+         carga = est.std, ee = se)
+ggplot(cargas4, aes(carga, item,
+                    colour = factor)) +
+  geom_vline(xintercept = 0.5, linetype = 2) +
+  geom_vline(xintercept = 1) +
+  geom_point(size = 3) +
+  geom_errorbarh(aes(xmin = carga - 2 * ee,
+                     xmax = carga + 2 * ee),
+                 height = 0) +
+  facet_grid(factor ~ ., scales = "free_y") +
+  labs(x = "Carga estandarizada", y = NULL) +
+  theme(legend.position = "none")
+
+
+cr <- compRelSEM(afc4)          # lista: un omega por factor
+data.frame(
+  CR  = sapply(cr, \(x) as.numeric(x)[1]),
+  AVE = AVE(afc4)) |> round(3)
+
+phi <- lavInspect(afc4, "cor.lv")
+ave <- AVE(afc4)
+round(phi^2, 2)
+
+
+phi <- lavInspect(afc4, "cor.lv")
+ave <- AVE(afc4)
+round(phi^2, 2)
+
+round(ave, 2)
+
+# las cargas ya se vieron; aquí solo la estructura y las correlaciones
+semPlot::semPaths(afc4, what = "std", whatLabels = "no", layout = "tree2",
+                  rotation = 1, sizeMan = 3.4, sizeLat = 11, nCharNodes = 0,
+                  thresholds = FALSE, intercepts = FALSE, residuals = FALSE,
+                  edge.color = col_a, label.cex = 1.1, curvature = 3,
+                  mar = c(3, 2, 6, 2))
 
 
 
