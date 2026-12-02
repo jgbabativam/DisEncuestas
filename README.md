@@ -93,6 +93,7 @@ Antes de abordar los ejercicios computacionales del curso, se recomienda revisar
 | Diseño de la operación estadística       | --                  | [Evaluación de impacto](https://jgbabativam.github.io/DisEncuestas/8.Experimental.html)       |
 | Diseño de cuestionarios                | --                  | [Cuestionarios](https://jgbabativam.github.io/DisEncuestas/9.DisenoCuestionarios.html)               |
 | Fiabilidad y validez                   | --                  | [Fiabilidad](https://jgbabativam.github.io/DisEncuestas/10.FiabilidadValidez.html)               |
+| No respuesta y factores de expansión   | [Script R](src/2.%20Script%20No%20respuesta%20y%20factores%20Semillero.R) | [No respuesta](https://jgbabativam.github.io/DisEncuestas/12.NoRespuesta.html)               |
 
 ---
 
